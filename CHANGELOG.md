@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 — 2026-12-20
+
+- `trackInstallOpen(clickID:)` carries a consented campaign click on the first opening.
+- Withdrawing consent clears pending click IDs, including persisted retries.
+
 ## 1.4.0 — 2026-12-20
 
 ### Automatic analytics with permission

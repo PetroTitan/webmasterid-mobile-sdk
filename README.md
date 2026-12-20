@@ -29,7 +29,7 @@ to your app target — **WebmasterIDStoreKit** only if your app sells something.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.4.0")
+    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.5.0")
 ],
 targets: [
     .target(
@@ -39,7 +39,26 @@ targets: [
 ]
 ```
 
-## Automatic events in 1.4.0
+
+## Campaign attribution in 1.5.0
+
+After analytics consent, your site's server records an `app_install_click` for the linked app.
+Pass its unique UUIDv4 event ID as `wm_click_id` in a Universal Link.
+Validate your HTTPS host, route and a single value before use. Call this once on first launch,
+before an automatic or manual `app_open`.
+
+```swift
+if let clickID = UUID(uuidString: validatedClickID) {
+    let queued = try await client.trackInstallOpen(clickID: clickID)
+    // A queued event does not guarantee server attribution.
+}
+```
+
+Do not send a second opening. A normal App Store launch may not include a link.
+If the ID is missing, keep the normal opening and leave the campaign unknown.
+See **Apps → Attribution → Acquisition & profit** in the [dashboard](https://dashboard.webmasterid.com/apps/attribution?view=growth).
+
+## Automatic events since 1.4.0
 
 Automatic events are off by default. Update your app and opt in once. Create one client early in app launch, using the decision saved by the consent manager. With no decision, pass `.notDetermined`. Do not invent an analytics grant to preserve a launch.
 
