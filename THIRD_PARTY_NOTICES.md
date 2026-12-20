@@ -1,7 +1,7 @@
 # Third-party notices — WebmasterID iOS SDK
 
-The two frameworks in this package, `WebmasterID.xcframework` and
-`WebmasterIDStoreKit.xcframework`, contain no third-party library. They link only Apple's
+The three frameworks in this package, `WebmasterID.xcframework`,
+`WebmasterIDStoreKit.xcframework` and `WebmasterIDSubscriptions.xcframework`, contain no third-party library. They link only Apple's
 system frameworks and the Swift runtime, which iOS provides; neither is redistributed here.
 
 **Swift standard library.** The Swift compiler may copy small portions of the Swift standard

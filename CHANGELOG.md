@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.4.0 — 2026-12-20
+
+### Automatic analytics with permission
+
+- Enable `automaticEvents` for app openings and session starts after permission. Add `webmasterIDScreen` on SwiftUI routes or use `screenAppeared` for UIKit.
+- Correct event timestamps using the server clock and retain event IDs across retries.
+
+### Added — `WebmasterIDSubscriptions`, the purchase engine
+
+- A third, optional product: `products(for:)`, `purchase(_:)`, `restore()`,
+  `entitlements(_:)`, `entitlementUpdates()`, `flushPendingProofs()`,
+  `diagnostics()`, `setProcessingOwner(_:)`. Proofs in, access out: the device
+  presents Apple's signed transactions and the server answers for exactly those
+  chains; the answer is cached under a bounded offline rule.
+- **One owner finishes.** `Transaction.finish()` runs at most once per device
+  and only when BOTH the app's configuration and the server's answer say
+  WebmasterID owns processing. Shadow mode (the default) refuses to start a
+  purchase and never finishes; offline, a finish needs a fresh server approval.
+  Not claimed: "exactly once" across the network.
+- The core's extension seam became a registry: a second observer no longer
+  displaces the first.
+- Existing integrations keep manual event collection by default.
+
 ## 1.3.1 — 2026-10-12
 
 ### Fixed: the WebmasterIDStoreKit privacy manifest is valid XML

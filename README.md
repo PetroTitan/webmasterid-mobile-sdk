@@ -4,22 +4,20 @@ Consent-first analytics events from an iOS app to WebmasterID, and — optionall
 Apple-signed purchase evidence for server-side verification.
 
 This repository holds **only** the Swift package manifest and documentation. The
-SDK ships as two binary XCFrameworks attached to each release; Xcode downloads
+SDK ships as three binary XCFrameworks attached to each release; Xcode downloads
 them and checks each one against the SHA-256 the manifest names. No GitHub
 account, token or access request is needed.
 
 | | |
 | --- | --- |
-| Products | `WebmasterID` (analytics; Foundation and Security only, never StoreKit) · `WebmasterIDStoreKit` (optional: Apple's signed transactions, verified on WebmasterID's servers) |
+| Products | `WebmasterID` (analytics; Foundation and Security only, never StoreKit) · `WebmasterIDStoreKit` (optional: Apple's signed transactions, verified on WebmasterID's servers) · `WebmasterIDSubscriptions` (optional, from 1.4.0: the purchase engine — shadow mode by default, it never finishes a transaction until the dashboard approved the cutover) |
 | Platforms | iOS 15+ (device arm64; Simulator arm64 and x86_64) |
-| Toolchain | Xcode 26.0 or newer |
+| Toolchain | Built and tested with Xcode 26.6 |
 | Language | Swift. No Objective-C header is shipped and Objective-C is not supported. |
 
 ## Start here
 
-The installation guide for every platform — the dashboard, the first run, how
-to see the first event, purchases, troubleshooting and updates — is at
-**https://webmasterid.com/docs/mobile-sdk**.
+Open [Apps → SDK Setup](https://dashboard.webmasterid.com/apps/setup), select the iOS app for this build environment and copy its public property ID. Use the version below for automatic collection.
 
 ## Install
 
@@ -31,7 +29,7 @@ to your app target — **WebmasterIDStoreKit** only if your app sells something.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.3.1")
+    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.4.0")
 ],
 targets: [
     .target(
@@ -41,7 +39,38 @@ targets: [
 ]
 ```
 
-## Use
+## Automatic events in 1.4.0
+
+Automatic events are off by default. Update your app and opt in once. Create one client early in app launch, using the decision saved by the consent manager. With no decision, pass `.notDetermined`. Do not invent an analytics grant to preserve a launch.
+
+```swift
+import SwiftUI
+import WebmasterID
+
+func makeAnalytics(id: String, decision: WebmasterIDConsentState) throws -> WebmasterIDClient {
+    var configuration = try WebmasterIDConfiguration(appPropertyID: id, consent: decision)
+    configuration.automaticEvents = true
+    return WebmasterIDClient(configuration: configuration)
+}
+
+struct Home: View {
+    let client: WebmasterIDClient
+    var body: some View {
+        Text("Home").webmasterIDScreen("Home", client: client)
+    }
+}
+```
+
+Forward later consent changes with `await client.setConsent(decision)` where `decision` is a `WebmasterIDConsent`. Automatic events require `.analyticsAllowed`. There is no replay of a view or opening before permission.
+
+- `app_open` records the first activation and returns from background. Dismissing an alert in an active app does not open it again.
+- `session_start` precedes the first permitted event in a session. A return inside 30 minutes continues the session. A withdrawal ends the reported session.
+- Use one modifier per route. In UIKit, call `Task { await client.screenAppeared("Home") }` on actual appearance. Use a fixed public identifier without account data. Never forward a dynamic URL or an on-screen title.
+- Remove any manual open and session calls. Do not also call `screenView` for a marked view. Keep explicit business events and the separate StoreKit purchase integration.
+
+In **Apps → SDK Setup**, choose a development property. Accept analytics in the test app, open Home and check delivery. A second foreground within 30 minutes should add an opening without a second session. After withdrawal, verify that another opening adds no automatic events. Validate purchases separately with the sandbox and the configured notification receiver.
+
+## Manual events
 
 ```swift
 import WebmasterID
@@ -53,7 +82,8 @@ import WebmasterID
 let client = WebmasterIDClient(
     configuration: try WebmasterIDConfiguration(appPropertyID: myPropertyID, consent: .notDetermined)
 )
-await client.setConsent(.analyticsAllowed)          // nothing is collected before this
+// Only after permission, pass the actual decision from your consent manager.
+await client.setConsent(.analyticsAllowed)
 try await client.identify(externalUserID: "<your-account-key>")   // never an e-mail
 try await client.track(.screenView, context: .init(screen: "BookingDetail"))
 // No flush() needed from 1.3.0 — see Delivery below.
@@ -79,15 +109,15 @@ event has arrived.
 **In-app purchases (1.2.0).** A purchase is attributed to a user only when the
 `appAccountToken` Apple signed into the transaction equals the one registered
 with `identify(externalUserID:appAccountToken:)`. Pass the same random,
-per-account UUID to both. The SDK never finishes a transaction and sends nothing
+per-account UUID to both. The evidence-only WebmasterIDStoreKit module never finishes a transaction and sends nothing
 for an `.unverified` result. It forwards Apple's signed transaction unread; the
 WebmasterID service verifies it and records the product, price and currency.
 
 ## Privacy
 
 Each framework carries its own `PrivacyInfo.xcprivacy` at its root: tracking is
-false, no tracking domains, no required-reason APIs; only `WebmasterIDStoreKit`
-declares Purchase History. An app that adds only `WebmasterID` does not link
+false, no tracking domains, no required-reason APIs; both `WebmasterIDStoreKit` and
+`WebmasterIDSubscriptions` declare Purchase History. An app that adds only `WebmasterID` does not link
 StoreKit.
 
 ## Versions and support
