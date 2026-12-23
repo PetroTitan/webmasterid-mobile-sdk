@@ -29,7 +29,7 @@ to your app target — **WebmasterIDStoreKit** only if your app sells something.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.6.0")
+    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.7.0")
 ],
 targets: [
     .target(
@@ -40,7 +40,7 @@ targets: [
 ```
 
 
-## Device time and delivery in 1.6.0
+## Device time and delivery
 
 A clock more than ten minutes ahead can cause a fresh event to be refused.
 If the collector identifies that event as `event_in_future` and supplies a
@@ -48,7 +48,10 @@ consistent HTTPS response date within five seconds, the SDK can use server
 time for **new events** for up to five minutes. A second consistent response
 accepting an entire corrected batch can extend this to at most fifteen
 minutes from that response. The reference stays in memory. Relaunching,
-returning to the foreground or changing consent clears it.
+returning from the background or changing consent clears it. A duplicate
+activation while already in the foreground leaves the reference intact.
+If another batch contains only pre-correction events refused as future-dated,
+a consistent server date preserves the reference without extending it.
 
 The SDK leaves the device clock, purchase dates and previously queued
 timestamps untouched. It never resubmits a refused event with a new date.
@@ -117,6 +120,24 @@ Forward later consent changes with `await client.setConsent(decision)` where `de
 - Remove any manual open and session calls. Do not also call `screenView` for a marked view. Keep explicit business events and the separate StoreKit purchase integration.
 
 In **Apps → SDK Setup**, choose a development property. Accept analytics in the test app, open Home and check delivery. A second foreground within 30 minutes should add an opening without a second session. After withdrawal, verify that another opening adds no automatic events. Validate purchases separately with the sandbox and the configured notification receiver.
+
+## Automatic session starts for apps that already send openings
+
+With iOS SDK 1.7.0 or later, keep one existing `app_open` producer and turn on session starts alone. Use one client. Leave `automaticEvents` off and remove any manual `session_start` calls.
+
+```swift
+import WebmasterID
+
+func makeSessionClient(id: String, decision: WebmasterIDConsentState) throws -> WebmasterIDClient {
+    var configuration = try WebmasterIDConfiguration(appPropertyID: id, consent: decision)
+    configuration.automaticSessionStarts = true
+    return WebmasterIDClient(configuration: configuration)
+}
+```
+
+Pass the saved choice or `.notDetermined` and forward later changes through `await client.setConsent(decision)`. The SDK places one `session_start` immediately before the first event of each session with analytics consent. A consent change by itself sends nothing. Compare the ID of the start with the next event in Apps → Events.
+
+If a bridge creates your client, first confirm the embedded iOS dependency is 1.7.0 or later. Set the Boolean `WebmasterIDAutomaticSessionStarts` to true in the host app’s Info.plist. This sets the default for all clients in that app. Swift callers can override it per client. Build and install the updated app before testing.
 
 ## Manual events
 

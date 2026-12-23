@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 — 2026-12-23
+
+- Enable `automaticSessionStarts` to record a session start while your app handles openings. This setting defaults to off and requires analytics consent.
+- Keep a verified time correction when the app reports the same activation twice or the server rejects an older batch that was queued before calibration. Neither case extends the lifetime of the correction.
+- Keep the original timestamps on queued events and purchases.
+
 ## 1.6.0 — 2026-12-23
 
 - Read clock refusals, corrected capture counts and the current time source in diagnostics.
