@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 — 2026-12-23
+
+- Read clock refusals, corrected capture counts and the current time source in diagnostics.
+- Extend a confirmed time correction for up to 15 minutes after the server accepts a corrected batch.
+- Keep existing timestamps and event IDs unchanged during retries.
+
 ## 1.5.0 — 2026-12-20
 
 - `trackInstallOpen(clickID:)` carries a consented campaign click on the first opening.

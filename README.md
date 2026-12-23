@@ -29,7 +29,7 @@ to your app target — **WebmasterIDStoreKit** only if your app sells something.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.5.0")
+    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.6.0")
 ],
 targets: [
     .target(
@@ -39,6 +39,35 @@ targets: [
 ]
 ```
 
+
+## Device time and delivery in 1.6.0
+
+A clock more than ten minutes ahead can cause a fresh event to be refused.
+If the collector identifies that event as `event_in_future` and supplies a
+consistent HTTPS response date within five seconds, the SDK can use server
+time for **new events** for up to five minutes. A second consistent response
+accepting an entire corrected batch can extend this to at most fifteen
+minutes from that response. The reference stays in memory. Relaunching,
+returning to the foreground or changing consent clears it.
+
+The SDK leaves the device clock, purchase dates and previously queued
+timestamps untouched. It never resubmits a refused event with a new date.
+A slow clock, an offset over 24 hours, an old event or an unverifiable
+response cannot establish a reference. Check automatic date and time on
+the device, then capture a new event in your development build with
+collection permitted. Check the matching app and environment in Apps → Events.
+
+Read the current process counters after delivery from an async context.
+
+```swift
+let status = await client.diagnostics()
+let clockRefusals = status.rejectedInFuture + status.rejectedTooOld
+let corrected = status.correctedEvents
+let correctingNow = status.usesServerTime
+```
+
+A correction counts a timestamp chosen at capture. Use the accepted,
+duplicate and rejected counts to verify delivery separately.
 
 ## Campaign attribution in 1.5.0
 
