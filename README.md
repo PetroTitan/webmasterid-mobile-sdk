@@ -90,6 +90,28 @@ Do not send a second opening. A normal App Store launch may not include a link.
 If the ID is missing, keep the normal opening and leave the campaign unknown.
 See **Apps → Attribution → Acquisition & profit** in the [dashboard](https://dashboard.webmasterid.com/apps/attribution?view=growth).
 
+### Verify a campaign opening with 1.8.0
+
+A test link for a site that supplies both fields looks like this. Use a fresh
+server-issued click ID for every actual click. The sample cannot earn credit.
+
+```text
+https://links.example.com/open?wmcid=cmp_0123456789abcdef&wm_click_id=c4e2d3a5-6f70-4b8c-9dae-1f2a3b4c5d6e
+```
+
+For this format, compare the HTTPS endpoint against a fixed app setting.
+Require just the two literal ASCII fields above in either order. The campaign
+tag starts with `cmp_` followed by 16 lower-case letters or digits. Reject
+duplicate keys, percent-encoded aliases, fragments and non-v4 UUIDs before
+calling the existing UUID API. Keep the link and its identifiers out of logs.
+
+- Test a consented, fresh launch. Verify one queued opening, then check delivery
+  and campaign credit separately. The opening alone cannot prove a download.
+- Try a duplicate key and a normal icon launch. Use the usual opening path
+  once, with no campaign ID. A late link must never replace a recorded opening.
+- Deny analytics and check that no click ID is submitted. On a subsequent
+  foreground, use the normal lifecycle path without replaying the link.
+
 ## Automatic events since 1.4.0
 
 Automatic events are off by default. Update your app and opt in once. Create one client early in app launch, using the decision saved by the consent manager. With no decision, pass `.notDetermined`. Do not invent an analytics grant to preserve a launch.
