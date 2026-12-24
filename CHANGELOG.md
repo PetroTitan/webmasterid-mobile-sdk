@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 — 2026-12-24
+
+- Analytics batches now send the fixed version header `X-WebmasterID-SDK: ios/1.7.1`. This helps identify which SDK delivered events in Tracking Health.
+- The header contains no account or installation identifier. Consent requirements and queued events are unchanged.
+
 ## 1.7.0 — 2026-12-23
 
 - Enable `automaticSessionStarts` to record a session start while your app handles openings. This setting defaults to off and requires analytics consent.
