@@ -1,6 +1,6 @@
 // swift-tools-version: 5.9
 //
-// WebmasterID iOS SDK 1.7.1 — binary distribution.
+// WebmasterID iOS SDK 1.8.0 — binary distribution.
 //
 // GENERATED from the release's build manifest. Each URL is an immutable
 // release asset and each checksum is the SHA-256 SwiftPM verifies before it
@@ -27,18 +27,18 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "WebmasterID",
-            url: "https://github.com/PetroTitan/webmasterid-mobile-sdk/releases/download/1.7.1/WebmasterID.xcframework.zip",
-            checksum: "d320e7652f6487838468cc8a17f7da7ecc74723b583294e54df8cc6256be7f99"
+            url: "https://github.com/PetroTitan/webmasterid-mobile-sdk/releases/download/1.8.0/WebmasterID.xcframework.zip",
+            checksum: "f9dd4680ee0af828a44b95389c02090f0d79540097de05fb20300fcac755c314"
         ),
         .binaryTarget(
             name: "WebmasterIDStoreKit",
-            url: "https://github.com/PetroTitan/webmasterid-mobile-sdk/releases/download/1.7.1/WebmasterIDStoreKit.xcframework.zip",
-            checksum: "519c30c691a2f0e8c8ebbce57deaae27aefcb0babfe0a5cd34bb3192e9c0dfa6"
+            url: "https://github.com/PetroTitan/webmasterid-mobile-sdk/releases/download/1.8.0/WebmasterIDStoreKit.xcframework.zip",
+            checksum: "489e25e9aee1b8a9d59ae2d253bec4a2974a0069cf32f06e27a9f0fb7970e54c"
         ),
         .binaryTarget(
             name: "WebmasterIDSubscriptions",
-            url: "https://github.com/PetroTitan/webmasterid-mobile-sdk/releases/download/1.7.1/WebmasterIDSubscriptions.xcframework.zip",
-            checksum: "90a8bed58d8707bb35e7ada8236daf1ea0b882d11cdebacb96d6cfed700810cb"
+            url: "https://github.com/PetroTitan/webmasterid-mobile-sdk/releases/download/1.8.0/WebmasterIDSubscriptions.xcframework.zip",
+            checksum: "3e4f0a0eacf2df65659de7382aa36b78e6b02d354d6f9cfcfebbc8cb6e799455"
         ),
     ]
 )

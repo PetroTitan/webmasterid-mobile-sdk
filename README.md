@@ -29,7 +29,7 @@ to your app target — **WebmasterIDStoreKit** only if your app sells something.
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.7.1")
+    .package(url: "https://github.com/PetroTitan/webmasterid-mobile-sdk.git", from: "1.8.0")
 ],
 targets: [
     .target(

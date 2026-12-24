@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 — 2026-12-24
+
+This release measures time spent in the foreground with analytics consent and automatic session tracking. The SDK queues user_engagement with elapsed milliseconds when the app leaves the foreground. Background time and delivery retries do not add extra time.
+
+Apps that own app_open can keep their existing observer and enable automaticSessionStarts. No additional event call is needed. This release does not change subscription entitlements.
+
 ## 1.7.1 — 2026-12-24
 
 - Analytics batches now send the fixed version header `X-WebmasterID-SDK: ios/1.7.1`. This helps identify which SDK delivered events in Tracking Health.
